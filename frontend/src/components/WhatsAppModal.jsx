@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { MessageCircle, Copy, X, Share2, Download } from "lucide-react";
+import { API_BASE_URL } from "../api/client";
 
 export function buildWhatsappMessage({ voucher, tenant, router, includeQrLink }) {
   const brand = tenant?.business_name || "APOLONET";
@@ -8,9 +9,12 @@ export function buildWhatsappMessage({ voucher, tenant, router, includeQrLink })
   const wifiNote = router?.has_wifi_password ? "(solicitar clave WiFi en caja)" : "(Red abierta)";
   const portalUrl = tenant?.hotspot_login_url || "http://wifi.apolodigital.lat";
   const directIpUrl = "http://10.50.0.1";
+  const qrBase = API_BASE_URL.startsWith("http")
+    ? API_BASE_URL
+    : `${window.location.origin}${API_BASE_URL}`;
   const qrUrl =
     includeQrLink && tenant?.payment_qr_data
-      ? `${window.location.origin}/api/tenants/${tenant.id}/payment-qr`
+      ? `${qrBase}/tenants/${tenant.id}/payment-qr`
       : null;
 
   const linkLines =

@@ -1,7 +1,9 @@
 import axios from "axios";
 
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, "");
+
 const api = axios.create({
-  baseURL: "/api",
+  baseURL: API_BASE_URL,
 });
 
 let isRefreshing = false;
@@ -50,7 +52,7 @@ api.interceptors.response.use(
       original._retry = true;
       isRefreshing = true;
       try {
-        const res = await axios.post("/api/auth/refresh", { refresh_token: refreshToken });
+        const res = await axios.post(`${API_BASE_URL}/auth/refresh`, { refresh_token: refreshToken });
         const { access_token, refresh_token: newRefresh } = res.data;
         localStorage.setItem("apolonet_token", access_token);
         localStorage.setItem("apolonet_refresh_token", newRefresh);

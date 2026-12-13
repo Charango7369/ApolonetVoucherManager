@@ -1,5 +1,6 @@
 import base64
 import hashlib
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -22,6 +23,16 @@ class Settings(BaseSettings):
     MIKROTIK_DEFAULT_PASSWORD: str = "CAMBIA_ESTA_CLAVE_SEGURA_2026!"
 
     TZ: str = "America/La_Paz"
+
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def normalize_database_url(cls, v: str) -> str:
+        if isinstance(v, str):
+            if v.startswith("postgres://"):
+                return "postgresql+psycopg://" + v[len("postgres://"):]
+            if v.startswith("postgresql://"):
+                return "postgresql+psycopg://" + v[len("postgresql://"):]
+        return v
 
     def get_cors_origins(self) -> list[str]:
         if self.CORS_ORIGINS.strip() == "*":
