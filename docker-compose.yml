@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: apolonet_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-apolonet_vouchers}
+      POSTGRES_USER: ${DB_USER:-apolonet}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-apolonet_local_pass_2026}
+      TZ: ${TZ:-America/La_Paz}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-apolonet} -d ${DB_NAME:-apolonet_vouchers}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: apolonet_api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${DB_USER:-apolonet}:${DB_PASSWORD:-apolonet_local_pass_2026}@postgres:5432/${DB_NAME:-apolonet_vouchers}
+      JWT_SECRET: ${JWT_SECRET:-cambia_este_secreto_jwt_largo_y_aleatorio_2026}
+      FERNET_KEY: ${FERNET_KEY:-ZmFrZV9kZXZfb25seV9mZXJuZXRfa2V5XzEyMzQ1Njc4OTA=}
+      MIKROTIK_MODE: ${MIKROTIK_MODE:-mock}
+      MIKROTIK_DEFAULT_HOST: ${MIKROTIK_DEFAULT_HOST:-192.168.10.1}
+      MIKROTIK_DEFAULT_PORT: ${MIKROTIK_DEFAULT_PORT:-8728}
+      MIKROTIK_DEFAULT_USER: ${MIKROTIK_DEFAULT_USER:-apolonet_admin}
+      MIKROTIK_DEFAULT_PASSWORD: ${MIKROTIK_DEFAULT_PASSWORD:-CAMBIA_ESTA_CLAVE_SEGURA_2026!}
+      TZ: ${TZ:-America/La_Paz}
+    ports:
+      - "8010:8000"
+    command: >
+      sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  frontend:
+    build: ./frontend
+    container_name: apolonet_web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  pg_data:

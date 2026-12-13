@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="pragma" content="no-cache">
+  <meta http-equiv="expires" content="-1">
+  <title>INTERNET APOLONET - Acceso WiFi</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; color: #1e293b;
+    }
+    .card {
+      background: #ffffff; width: 100%; max-width: 390px; border-radius: 16px;
+      padding: 28px 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.35); text-align: center;
+    }
+    .logo-box { margin-bottom: 12px; }
+    .brand { font-size: 22px; font-weight: 800; color: #0f172a; letter-spacing: 0.5px; }
+    .subtitle { font-size: 13px; color: #64748b; margin-top: 4px; margin-bottom: 18px; }
+    .alert {
+      background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;
+      padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 16px;
+    }
+    .info-box {
+      background: #eff6ff; color: #1e40af; border-radius: 10px; padding: 10px 12px;
+      font-size: 12.5px; margin-bottom: 18px; text-align: left; line-height: 1.45;
+    }
+    .form-group { text-align: left; margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    input[type="text"] {
+      width: 100%; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px;
+      font-size: 16px; outline: none; transition: border-color 0.2s;
+    }
+    input:focus { border-color: #2563eb; }
+    .btn {
+      width: 100%; padding: 13px; background: #2563eb; color: #fff; border: none;
+      border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 6px;
+    }
+    .btn:active { background: #1d4ed8; }
+    .plans {
+      margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 14px;
+      display: flex; justify-content: space-between; gap: 8px;
+    }
+    .plan {
+      flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 4px;
+    }
+    .plan b { display: block; font-size: 13px; color: #0f172a; }
+    .plan span { font-size: 12px; color: #2563eb; font-weight: 700; }
+    .footer { margin-top: 16px; font-size: 11px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo-box">
+      <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+        <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+        <line x1="12" y1="20" x2="12.01" y2="20"/>
+      </svg>
+    </div>
+    <div class="brand">INTERNET APOLONET</div>
+    <div class="subtitle">Conexión Satelital de Alta Velocidad</div>
+
+    $(if error)
+      <div class="alert">$(error)</div>
+    $(endif)
+
+    <div class="info-box">
+      <strong>¿Cómo conectarte?</strong><br>
+      Ingresa el <b>Código</b> impreso en tu ficha. Válido para 1 dispositivo.
+    </div>
+
+    <form name="login" action="$(link-login-only)" method="post" onSubmit="return doLogin()">
+      <input type="hidden" name="dst" value="$(link-orig)" />
+      <input type="hidden" name="popup" value="true" />
+      <input type="hidden" name="password" value="" />
+
+      <div class="form-group">
+        <label for="username">Código de tu ficha</label>
+        <input id="username" name="username" type="text" value="$(username)" placeholder="Ej. zaqnkd" required autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
+      </div>
+
+      <button type="submit" class="btn">Conectar a Internet</button>
+    </form>
+
+    <div class="plans">
+      <div class="plan"><b>1 Hora</b><span>3 Bs</span></div>
+      <div class="plan"><b>3 Horas</b><span>7 Bs</span></div>
+      <div class="plan"><b>6 Horas</b><span>12 Bs</span></div>
+    </div>
+
+    <div class="footer">
+      Soporte en caja • IP: $(ip) • MAC: $(mac)
+    </div>
+  </div>
+
+  $(if chap-id)
+  <form name="sendin" action="$(link-login-only)" method="post" style="display:none">
+    <input type="hidden" name="username" />
+    <input type="hidden" name="password" />
+    <input type="hidden" name="dst" value="$(link-orig)" />
+    <input type="hidden" name="popup" value="true" />
+  </form>
+  <script src="/md5.js"></script>
+  $(endif)
+  <script>
+    function doLogin() {
+      var code = document.login.username.value.replace(/\s+/g, '');
+      document.login.username.value = code;
+      $(if chap-id)
+      document.sendin.username.value = code;
+      document.sendin.password.value = hexMD5('$(chap-id)' + code + '$(chap-challenge)');
+      document.sendin.submit();
+      return false;
+      $(else)
+      document.login.password.value = code;
+      return true;
+      $(endif)
+    }
+  </script>
+</body>
+</html>
