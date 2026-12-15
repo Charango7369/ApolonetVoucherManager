@@ -63,24 +63,33 @@ export default function SuperAdminPanel({ tenants, activeTenantId, onSelectTenan
         <table>
           <thead><tr><th>ID</th><th>Nombre</th><th>Marca</th><th>Plan</th><th>Vencimiento</th><th>Estado</th><th>Acciones</th></tr></thead>
           <tbody>
-            {tenants.map((t) => (
-              <tr key={t.id} style={{ background: String(activeTenantId) === String(t.id) ? "#eff6ff" : "transparent" }}>
-                <td>{t.id}</td>
-                <td><b>{t.name}</b> <small style={{ color: "#64748b" }}>({t.slug})</small></td>
-                <td>{t.business_name}</td>
-                <td>{t.plan}</td>
-                <td>{t.expires_at ? new Date(t.expires_at).toLocaleDateString() : "Sin fecha"}</td>
-                <td><span className={`badge ${t.is_active ? "badge-Disponible" : "badge-Anulado"}`}>{t.is_active ? "Activo" : "Suspendido"}</span></td>
-                <td style={{ display: "flex", gap: 6 }}>
-                  <button className="btn btn-secondary" onClick={() => onSelectTenant(t.id)}>
-                    {String(activeTenantId) === String(t.id) ? "Seleccionado" : "Gestionar"}
-                  </button>
-                  <button className={`btn ${t.is_active ? "btn-danger" : "btn-success"}`} onClick={() => toggleActive(t)}>
-                    {t.is_active ? "Suspender" : "Activar"}
-                  </button>
-                </td>
-              </tr>
-            ))}
+            {tenants.map((t) => {
+              const isSelected = String(activeTenantId) === String(t.id);
+              return (
+                <tr
+                  key={t.id}
+                  style={{
+                    background: isSelected ? "rgba(59, 130, 246, 0.22)" : "transparent",
+                    boxShadow: isSelected ? "inset 3px 0 0 #60a5fa" : "none",
+                  }}
+                >
+                  <td><b>{t.id}</b></td>
+                  <td><b>{t.name}</b> <small style={{ color: "#93c5fd" }}>({t.slug})</small></td>
+                  <td>{t.business_name}</td>
+                  <td>{t.plan}</td>
+                  <td>{t.expires_at ? new Date(t.expires_at).toLocaleDateString() : "Sin fecha"}</td>
+                  <td><span className={`badge ${t.is_active ? "badge-Disponible" : "badge-Anulado"}`}>{t.is_active ? "Activo" : "Suspendido"}</span></td>
+                  <td style={{ display: "flex", gap: 6 }}>
+                    <button className={`btn ${isSelected ? "" : "btn-secondary"}`} onClick={() => onSelectTenant(t.id)}>
+                      {isSelected ? "Seleccionado ✓" : "Gestionar"}
+                    </button>
+                    <button className={`btn ${t.is_active ? "btn-danger" : "btn-success"}`} onClick={() => toggleActive(t)}>
+                      {t.is_active ? "Suspender" : "Activar"}
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
         </div>

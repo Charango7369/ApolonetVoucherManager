@@ -262,6 +262,31 @@ export default function App() {
       </header>
 
       <main className="main">
+        {isSuperAdmin && tenant && (
+          <div
+            className="card"
+            style={{
+              background: "rgba(26, 79, 214, 0.26)",
+              borderColor: "rgba(96, 165, 250, 0.55)",
+              color: "#f0f6ff",
+              padding: "10px 14px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 10,
+              flexWrap: "wrap",
+            }}
+          >
+            <span>
+              <b style={{ color: "#60a5fa" }}>MODO SUPERADMIN:</b> Gestionando Tenant #{tenant.id} — <b>{tenant.name}</b> ({tenant.business_name})
+            </span>
+            {tab !== "tenants" && (
+              <button className="btn btn-secondary" style={{ minHeight: 32, padding: "4px 10px", fontSize: 12.5 }} onClick={() => selectTab("tenants")}>
+                Cambiar Tenant
+              </button>
+            )}
+          </div>
+        )}
         {lowStockRouters.length > 0 && (
           <div className="card" style={{ background: "rgba(240, 180, 41, 0.14)", borderColor: "rgba(251, 191, 36, 0.45)", color: "#fef3c7", padding: 12 }}>
             <b>Alerta de stock bajo:</b> {lowStockRouters.map((r) => `${r.name} (${r.stock_available} disponibles)`).join(", ")}. Genera un lote mientras tengas conexión.
@@ -509,7 +534,7 @@ export default function App() {
         {tab === "tenants" && isSuperAdmin && (
           <SuperAdminPanel
             tenants={tenantsList}
-            activeTenantId={activeTenantId}
+            activeTenantId={activeTenantId || String(tenant?.id || "")}
             onSelectTenant={handleSelectTenant}
             onReload={async () => { await loadAdminExtras(); await loadAll(); }}
             setMsg={setMsg}
