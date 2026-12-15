@@ -86,7 +86,7 @@ def update_my_tenant_branding(
         if not qr.startswith("data:image/") or len(qr) > 700_000:
             raise HTTPException(status_code=400, detail="QR inválido o demasiado grande (máx ~500KB)")
     if current_user.role != UserRole.SUPER_ADMIN:
-        for restricted in ("plan", "expires_at", "is_active"):
+        for restricted in ("name", "plan", "expires_at", "is_active"):
             data.pop(restricted, None)
 
     for k, v in data.items():

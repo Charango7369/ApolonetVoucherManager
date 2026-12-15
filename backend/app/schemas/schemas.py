@@ -39,11 +39,12 @@ class TenantCreate(BaseModel):
     currency_decimals: int = 2
     timezone: str = "America/La_Paz"
     ticket_width_mm: Literal[58, 80] = 58
-    plan: str = "Basico"
+    plan: Literal["Basico", "Pro", "WISP"] = "Basico"
     expires_at: datetime | None = None
 
 
 class TenantUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=120)
     business_name: str | None = None
     logo_data: str | None = None
     payment_qr_data: str | None = None
@@ -52,7 +53,7 @@ class TenantUpdate(BaseModel):
     currency_decimals: int | None = None
     timezone: str | None = None
     ticket_width_mm: Literal[58, 80] | None = None
-    plan: str | None = None
+    plan: Literal["Basico", "Pro", "WISP"] | None = None
     expires_at: datetime | None = None
     is_active: bool | None = None
 

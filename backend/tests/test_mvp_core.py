@@ -273,3 +273,48 @@ def test_pending_voucher_cannot_be_sold_or_printed_and_html_escapes(client, db_s
     sync_res = client.post(f"/api/vouchers/sync?mikrotik_id={mk_id}", headers=ta_hdr)
     assert sync_res.status_code == 200
     assert sync_res.json()["retried_pending"] >= 1
+
+
+def test_super_admin_update_tenant_plan_and_expiry(client):
+    sa_hdr, _ = _login(client, "superadmin", "ApoloSuper2026!")
+    ta_hdr, _ = _login(client, "admin", "ApoloAdmin2026!")
+
+    created = client.post(
+        "/api/tenants",
+        headers=sa_hdr,
+        json={
+            "name": "Hotel Plan Test",
+            "slug": "hotel-plan-test",
+            "business_name": "HOTEL PLAN WIFI",
+            "plan": "Basico",
+        },
+    )
+    assert created.status_code == 201, created.text
+    tid = created.json()["id"]
+    assert created.json()["plan"] == "Basico"
+    assert created.json()["expires_at"] is None
+
+    # Superadmin actualiza plan a WISP y asigna vencimiento
+    upd = client.patch(
+        f"/api/tenants/{tid}",
+        headers=sa_hdr,
+        json={"plan": "WISP", "expires_at": "2027-06-15T12:00:00Z", "name": "Hotel Plan Upgrade"},
+    )
+    assert upd.status_code == 200, upd.text
+    assert upd.json()["plan"] == "WISP"
+    assert upd.json()["name"] == "Hotel Plan Upgrade"
+    assert upd.json()["expires_at"].startswith("2027-06-15")
+
+    # Superadmin puede limpiar expires_at (dejar sin fecha)
+    cleared = client.patch(f"/api/tenants/{tid}", headers=sa_hdr, json={"expires_at": None})
+    assert cleared.status_code == 200
+    assert cleared.json()["expires_at"] is None
+
+    # Plan inválido rechazado con 422
+    assert client.patch(f"/api/tenants/{tid}", headers=sa_hdr, json={"plan": "Inexistente"}).status_code == 422
+
+    # tenant_admin no puede editar /api/tenants/{id} ni escalar su propio plan en /api/tenants/me
+    assert client.patch(f"/api/tenants/{tid}", headers=ta_hdr, json={"plan": "WISP"}).status_code == 403
+    me_upd = client.patch("/api/tenants/me", headers=ta_hdr, json={"plan": "Basico", "business_name": "INTERNET APOLONET"})
+    assert me_upd.status_code == 200
+    assert me_upd.json()["plan"] == "Pro"
